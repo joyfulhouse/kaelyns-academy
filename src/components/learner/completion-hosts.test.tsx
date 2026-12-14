@@ -49,7 +49,7 @@ const fixtures = vi.hoisted(() => {
       title: "Fresh clocks",
       config: { mode: "set", targetHour: 6, targetMinute: 0 },
       skillTags: ["math.time"],
-      gen: { model: "ds4-fast", route: "shelf", at: "2026-07-15T00:00:00.000Z" },
+      gen: { model: "chat-default", route: "shelf", at: "2026-07-15T00:00:00.000Z" },
     },
   };
 });

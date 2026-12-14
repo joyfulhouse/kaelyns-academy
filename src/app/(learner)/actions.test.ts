@@ -252,7 +252,7 @@ describe("getGeneratedPracticeAction", () => {
       title: "Stale generated item",
       config: { mode: "set", instruction: "Make six o'clock.", targetHour: 6, targetMinute: 0 },
       skillTags: ["math.time"],
-      gen: { model: "ds4-fast", route: "shelf", at: "2026-07-01T00:00:00.000Z" },
+      gen: { model: "chat-default", route: "shelf", at: "2026-07-01T00:00:00.000Z" },
     });
 
     await expect(
@@ -684,7 +684,7 @@ describe("recordAttemptAction generated-shelf witness (earn-once boundary)", () 
         targetMinute: 0,
       },
       skillTags: ["math.time"],
-      gen: { model: "ds4-fast", route: "shelf", at: "2026-07-01T00:00:00.000Z" },
+      gen: { model: "chat-default", route: "shelf", at: "2026-07-01T00:00:00.000Z" },
     });
 
     const result = await recordAttemptAction(generatedInput);
@@ -710,7 +710,7 @@ describe("recordAttemptAction generated-shelf witness (earn-once boundary)", () 
         unitId: "unit-1",
         expectedProgramVersionId: "PV1",
         provenance: {
-          model: "ds4-fast",
+          model: "chat-default",
           route: "shelf",
           at: new Date("2026-07-01T00:00:00.000Z"),
         },
@@ -763,7 +763,7 @@ describe("recordAttemptAction generated-shelf witness (earn-once boundary)", () 
         targetMinute: 0,
       },
       skillTags: ["math.time"],
-      gen: { model: "ds4-fast", route: "shelf", at: "2026-07-01T00:00:00.000Z" },
+      gen: { model: "chat-default", route: "shelf", at: "2026-07-01T00:00:00.000Z" },
     });
     vi.mocked(recordAttempt).mockRejectedValue(
       new GeneratedActivityAlreadyCompletedError("gen-1"),
@@ -792,7 +792,7 @@ describe("recordAttemptAction generated-shelf witness (earn-once boundary)", () 
         targetMinute: 0,
       },
       skillTags: ["math.time"],
-      gen: { model: "ds4-fast", route: "shelf", at: "2026-07-01T00:00:00.000Z" },
+      gen: { model: "chat-default", route: "shelf", at: "2026-07-01T00:00:00.000Z" },
     });
 
     const result = await recordAttemptAction(generatedInput);
@@ -940,12 +940,12 @@ describe("ensureLessonPractice (eager, bounded, idempotent shelf)", () => {
       unitKey: UNIT_ID,
       lessonId: LESSON_ID,
       title: "Fresh: Act a1",
-      genModel: "ds4-fast",
+      genModel: "chat-default",
       genRoute: "shelf",
     });
   });
 
-  it("uses the parent's band preference to route the model (stretch → ds4)", async () => {
+  it("uses the parent's band preference to route the model (stretch → chat-default)", async () => {
     vi.mocked(getEnrollmentForGate).mockResolvedValue({
       status: "active",
       config: { band: "stretch" },
@@ -963,13 +963,12 @@ describe("ensureLessonPractice (eager, bounded, idempotent shelf)", () => {
       expect.anything(),
     );
     const rows = lastGeneratedRows!;
-    expect(rows[0]).toMatchObject({ genModel: "ds4" });
+    expect(rows[0]).toMatchObject({ genModel: "chat-default" });
   });
 
-  it("stamps the lang-aware model for a World-Languages target (stretch lang → ds4-fast, not ds4)", async () => {
-    // A World-Languages kind routes on MODEL_FOR_LANGUAGE (ds4-fast) regardless
-    // of band, so the shelf provenance must record ds4-fast even at stretch band —
-    // NOT the band model (ds4). Guards against re-introducing a flat band stamp.
+  it("stamps the lang-aware model for a World-Languages target (stretch lang → chat-default)", async () => {
+    // A World-Languages kind routes on MODEL_FOR_LANGUAGE (chat-default) regardless
+    // of band, so the shelf provenance records the language-configured model.
     vi.mocked(getEnrollmentForGate).mockResolvedValue({
       status: "active",
       config: { band: "stretch" },
@@ -989,7 +988,7 @@ describe("ensureLessonPractice (eager, bounded, idempotent shelf)", () => {
     await ensureLessonPractice({ learnerId: "L1", programSlug: "kaelyn-adaptive", lessonId: LESSON_ID });
 
     const rows = lastGeneratedRows!;
-    expect(rows[0]).toMatchObject({ genModel: "ds4-fast" });
+    expect(rows[0]).toMatchObject({ genModel: "chat-default" });
   });
 
   it("refuses a foreign learner (ok:false) and writes nothing", async () => {

@@ -10,19 +10,18 @@ import { getEnv } from "@/lib/env";
  */
 
 /**
- * Tutor routes on the homelab LiteLLM gateway (DeepSeek V4, B3 §3). `ds4-fast`
- * serves the READY band (sub-second, direct JSON); `ds4` serves the STRETCH
- * band (the same model at a fuller budget for richer prose). Both are the
- * NON-reasoning DeepSeek routes: chatJSON needs clean structured output, and a
- * reasoning model's thinking tokens corrupt/slow the JSON path (a prior route
- * 502'd at ~31s), so we deliberately avoid the reasoning routes here.
+ * Tutor routes on the homelab LiteLLM gateway. Both `TUTOR_FAST` and
+ * `TUTOR_RICH` point at `chat-default` (thinking OFF, backed by the resident
+ * dgx1 model via LiteLLM) so swapping the backing model is a gateway-only
+ * change. chatJSON needs clean structured output within the 20s request budget,
+ * so we deliberately avoid reasoning routes here.
  *
  * `ha-assist` (the former tutor route) remains configured on the gateway but is
  * no longer used by the tutor. Model names are config: swapping a route here is
  * the only change needed to re-point either band.
  */
-export const TUTOR_FAST = "ds4-fast" as const;
-export const TUTOR_RICH = "ds4" as const;
+export const TUTOR_FAST = "chat-default" as const;
+export const TUTOR_RICH = "chat-default" as const;
 
 export type TutorModel = typeof TUTOR_FAST | typeof TUTOR_RICH | (string & {});
 
@@ -31,7 +30,7 @@ export type TutorModel = typeof TUTOR_FAST | typeof TUTOR_RICH | (string & {});
  * must not pin a Next.js request handler open indefinitely: server callers don't
  * pass a `signal`, so without this every stalled call would leak a handler (a
  * prior incident saw a reasoning route stall ~31s before a 502). 20s is
- * comfortably above the ds4 JSON path's few-second latency while still bounding
+ * comfortably above the chat-default JSON path's few-second latency while still bounding
  * the worst case.
  */
 const DEFAULT_MS = 20_000;
