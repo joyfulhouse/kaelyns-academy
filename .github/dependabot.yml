@@ -9,6 +9,3 @@ updates:
     groups:
       bun-minor-patch:
         update-types: ["minor", "patch"]
-      bun-security:
-        applies-to: "security-updates"
-        patterns: ["*"]
